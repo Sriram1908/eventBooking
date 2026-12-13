@@ -1,3 +1,4 @@
+
 package com.example.demo.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -23,6 +25,15 @@ class EventRepositoryTest {
 
     @Autowired
     EventRepository eventRepository;
+
+    @Autowired
+    BookingRepository bookingRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        bookingRepository.deleteAll();
+        eventRepository.deleteAll();
+    }
 
     private Event event(String code, Instant start, int seats) {
         return new Event(code, "Rock Night", "Arena", "concert", start,
@@ -59,7 +70,8 @@ class EventRepositoryTest {
         eventRepository.save(event("LATER", inDays(5), 10));
         eventRepository.save(event("SOON", inDays(1), 10));
 
-        List<Event> upcoming = eventRepository.findByStartTimeAfterOrderByStartTimeAsc(Instant.now());
+        List<Event> upcoming =
+                eventRepository.findByStartTimeAfterOrderByStartTimeAsc(Instant.now());
 
         assertThat(upcoming).extracting(Event::getCode).containsExactly("SOON", "LATER");
     }

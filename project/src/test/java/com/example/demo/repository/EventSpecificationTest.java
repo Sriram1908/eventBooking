@@ -1,3 +1,4 @@
+
 package com.example.demo.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,14 +27,23 @@ class EventSpecificationTest {
 
     static final Instant NOW = Instant.parse("2026-12-14T10:00:00Z");
 
-    @Autowired EventRepository eventRepository;
+    @Autowired
+    EventRepository eventRepository;
+
+    @Autowired
+    BookingRepository bookingRepository;
 
     @BeforeEach
     void seed() {
+        bookingRepository.deleteAll();
+        eventRepository.deleteAll();
+
         eventRepository.save(new Event("ROCK-1", "Rock Night", "Grand Arena", "concert",
                 NOW.plus(Duration.ofDays(2)), new BigDecimal("500.00"), 100));
+
         eventRepository.save(new Event("TECH-1", "Java Conf", "City Hall", "conference",
                 NOW.plus(Duration.ofDays(10)), new BigDecimal("2000.00"), 100));
+
         eventRepository.save(new Event("PAST-1", "Old Concert", "Grand Arena", "concert",
                 NOW.minus(Duration.ofDays(3)), new BigDecimal("300.00"), 100));
     }
@@ -41,7 +51,9 @@ class EventSpecificationTest {
     private List<String> search(EventSearchRequest criteria) {
         return eventRepository
                 .findAll(EventSpecification.from(criteria, NOW), Sort.by("startTime"))
-                .stream().map(Event::getCode).toList();
+                .stream()
+                .map(Event::getCode)
+                .toList();
     }
 
     @Test
@@ -71,15 +83,19 @@ class EventSpecificationTest {
     @Test
     void priceRange_filtersByMinAndMax() {
         assertThat(search(new EventSearchRequest(null, null, null, null, null,
-                new BigDecimal("1000"), null))).containsExactly("TECH-1");
+                new BigDecimal("1000"), null)))
+                .containsExactly("TECH-1");
+
         assertThat(search(new EventSearchRequest(null, null, null, null, null,
-                null, new BigDecimal("600")))).containsExactly("ROCK-1");
+                null, new BigDecimal("600"))))
+                .containsExactly("ROCK-1");
     }
 
     @Test
     void dateRange_filtersByStartTime() {
         assertThat(search(new EventSearchRequest(null, null, null,
-                NOW.plus(Duration.ofDays(5)), NOW.plus(Duration.ofDays(15)), null, null)))
+                NOW.plus(Duration.ofDays(5)),
+                NOW.plus(Duration.ofDays(15)), null, null)))
                 .containsExactly("TECH-1");
     }
 }
