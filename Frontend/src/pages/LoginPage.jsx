@@ -1,57 +1,84 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-import { AuthContext } from "../context/authContext";
-import { ToastContext } from "../context/toastContext";
-import LoginPage from "./LoginPage";
+import { useState } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import AuthPanel from "../components/auth/AuthPanel";
+import Alert from "../components/ui/Alert";
+import Button from "../components/ui/Button";
+import Field from "../components/ui/Field";
+import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
+import { validateLogin } from "../lib/validation";
 
-function renderLogin(login = vi.fn()) {
-  render(
-    <AuthContext.Provider value={{ isAuthenticated: false, isAdmin: false, login }}>
-      <ToastContext.Provider value={{ success: vi.fn(), error: vi.fn() }}>
-        <MemoryRouter>
-          <LoginPage />
-        </MemoryRouter>
-      </ToastContext.Provider>
-    </AuthContext.Provider>
+export default function LoginPage() {
+  const { login, isAuthenticated } = useAuth();
+  const toast = useToast();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname ?? "/";
+
+  const [values, setValues] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (isAuthenticated) return <Navigate to={redirectTo} replace />;
+
+  const update = (field) => (event) => {
+    const value = event.target.value;
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const found = validateLogin(values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    setFormError("");
+    try {
+      const user = await login({ email: values.email.trim(), password: values.password });
+      toast.success(`Welcome back, ${user.name}`);
+    } catch (error) {
+      setFormError(error.message);
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <AuthPanel
+      title="Log in"
+      strip="Window 1"
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/register" className="font-medium underline">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+        <Field
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={update("email")}
+          error={errors.email}
+        />
+        <Field
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={values.password}
+          onChange={update("password")}
+          error={errors.password}
+        />
+        {formError && <Alert>{formError}</Alert>}
+        <Button type="submit" loading={submitting} className="w-full">
+          Log in
+        </Button>
+      </form>
+    </AuthPanel>
   );
-  return login;
 }
-
-const submitButton = () => screen.getByRole("button", { name: /log in/i });
-
-describe("LoginPage", () => {
-  it("shows validation messages and does not call login for an empty form", async () => {
-    const user = userEvent.setup();
-    const login = renderLogin();
-
-    await user.click(submitButton());
-
-    expect(screen.getByText("Enter your email address")).toBeInTheDocument();
-    expect(screen.getByText("Enter your password")).toBeInTheDocument();
-    expect(login).not.toHaveBeenCalled();
-  });
-
-  it("submits the trimmed email and the password", async () => {
-    const user = userEvent.setup();
-    const login = renderLogin(vi.fn().mockResolvedValue({ name: "Sri" }));
-
-    await user.type(screen.getByLabelText(/^email$/i), "  sri@example.com ");
-    await user.type(screen.getByLabelText(/^password$/i), "Password123");
-    await user.click(submitButton());
-
-    expect(login).toHaveBeenCalledWith({ email: "sri@example.com", password: "Password123" });
-  });
-
-  it("shows the server's message when login fails", async () => {
-    const user = userEvent.setup();
-    renderLogin(vi.fn().mockRejectedValue(new Error("Invalid email or password")));
-
-    await user.type(screen.getByLabelText(/^email$/i), "sri@example.com");
-    await user.type(screen.getByLabelText(/^password$/i), "WrongPassword1");
-    await user.click(submitButton());
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid email or password");
-  });
-});

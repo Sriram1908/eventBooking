@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import AppLayout from "./components/layout/AppLayout";
-import ProtectedRoute from "./components/layout/ProtectedRoute";
+import AppLayout from "./components/layouts/AppLayout";
+import ProtectedRoute from "./components/layouts/ProtectedRoute";
 import { AuthProvider } from "./context/AuthProvider";
 import { ToastProvider } from "./context/ToastProvider";
 import AdminPage from "./pages/AdminPage";
