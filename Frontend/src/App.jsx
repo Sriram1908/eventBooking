@@ -1,34 +1,37 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/layout/AppLayout";
+import ProtectedRoute from "./components/layout/ProtectedRoute";
+import { AuthProvider } from "./context/AuthProvider";
+import { ToastProvider } from "./context/ToastProvider";
 
-import { useState } from "react";
+function Placeholder({ title }) {
+  return <h1 className="font-display text-3xl font-medium">{title}</h1>;
+}
 
 export default function App() {
-  const [result, setResult] = useState("not called yet");
-
-  async function pingApi() {
-    const res = await fetch("/api/events");
-    setResult(`${res.status} ${res.statusText}`);
-  }
-
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <p className="font-mono text-sm text-ink-soft">
-        BOX-OFFICE / setup check
-      </p>
+    <BrowserRouter>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route path="login" element={<Placeholder title="Log in" />} />
+              <Route path="register" element={<Placeholder title="Register" />} />
 
-      <h1 className="font-display text-4xl font-medium">
-        Tickets, but make it paper
-      </h1>
+              <Route element={<ProtectedRoute />}>
+                <Route index element={<Placeholder title="Upcoming events" />} />
+                <Route path="bookings" element={<Placeholder title="My bookings" />} />
+              </Route>
 
-      <button
-        onClick={pingApi}
-        className="mt-6 rounded bg-ink px-4 py-2 font-mono text-sm text-paper hover:bg-ink-soft"
-      >
-        Ping API
-      </button>
+              <Route element={<ProtectedRoute adminOnly />}>
+                <Route path="admin" element={<Placeholder title="Admin" />} />
+              </Route>
 
-      <p className="mt-3 font-mono text-sm">
-        API says: {result}
-      </p>
-    </main>
+              <Route path="*" element={<Placeholder title="Page not found" />} />
+            </Route>
+          </Routes>
+        </ToastProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
