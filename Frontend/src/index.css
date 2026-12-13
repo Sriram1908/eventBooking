@@ -1,0 +1,24 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3ede2;
+  --color-paper-deep: #e8dfcf;
+  --color-ink: #17140f;
+  --color-ink-soft: #5a5348;
+  --color-vermilion: #d9381e;
+  --color-cobalt: #2f4bd8;
+  --color-pine: #2e7d4f;
+  --color-ochre: #c98a1b;
+  --color-backstage: #121110;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+}
