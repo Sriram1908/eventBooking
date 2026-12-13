@@ -3,10 +3,12 @@ import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./components/layout/ProtectedRoute";
 import { AuthProvider } from "./context/AuthProvider";
 import { ToastProvider } from "./context/ToastProvider";
-
-function Placeholder({ title }) {
-  return <h1 className="font-display text-3xl font-medium">{title}</h1>;
-}
+import AdminPage from "./pages/AdminPage";
+import EventsPage from "./pages/EventsPage";
+import LoginPage from "./pages/LoginPage";
+import MyBookingsPage from "./pages/MyBookingsPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import RegisterPage from "./pages/RegisterPage";
 
 export default function App() {
   return (
@@ -15,19 +17,19 @@ export default function App() {
         <ToastProvider>
           <Routes>
             <Route element={<AppLayout />}>
-              <Route path="login" element={<Placeholder title="Log in" />} />
-              <Route path="register" element={<Placeholder title="Register" />} />
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
 
               <Route element={<ProtectedRoute />}>
-                <Route index element={<Placeholder title="Upcoming events" />} />
-                <Route path="bookings" element={<Placeholder title="My bookings" />} />
+                <Route index element={<EventsPage />} />
+                <Route path="bookings" element={<MyBookingsPage />} />
               </Route>
 
               <Route element={<ProtectedRoute adminOnly />}>
-                <Route path="admin" element={<Placeholder title="Admin" />} />
+                <Route path="admin" element={<AdminPage />} />
               </Route>
 
-              <Route path="*" element={<Placeholder title="Page not found" />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </ToastProvider>
