@@ -1,8 +1,9 @@
 const VARIANTS = {
   primary:
     "bg-ink text-paper hover:bg-ink-soft disabled:border disabled:border-dashed disabled:border-ink-soft/50 disabled:bg-transparent disabled:text-ink-soft",
-  ghost: "border border-ink text-ink hover:bg-ink/10 disabled:opacity-50",
+  ghost: "border border-current hover:bg-current/10 disabled:opacity-50",
   danger: "bg-vermilion text-paper hover:bg-vermilion/85 disabled:opacity-50",
+  accent: "bg-amber text-backstage hover:bg-amber/85 disabled:opacity-50",
 };
 
 export default function Button({

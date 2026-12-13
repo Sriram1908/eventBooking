@@ -1,9 +1,9 @@
-
 @import "tailwindcss";
 
 @theme {
   --color-paper: #f3ede2;
   --color-paper-deep: #e8dfcf;
+  --color-ticket: #fbf7ee;
   --color-ink: #17140f;
   --color-ink-soft: #5a5348;
   --color-vermilion: #d9381e;
@@ -11,7 +11,8 @@
   --color-pine: #2e7d4f;
   --color-ochre: #c98a1b;
   --color-backstage: #121110;
-
+  --color-amber: #f2b134;
+  --color-coral: #ff8a73;
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
@@ -20,5 +21,21 @@
 @layer base {
   body {
     @apply bg-paper font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 2px;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
