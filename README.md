@@ -284,6 +284,16 @@ The following screenshots demonstrate the main application workflows.
 
 ![Update seats](Screenshots/updatesSeats.png)
 
+### Booking Validation
+
+![Sold Out Tickets](Screenshots/soldOutTickets.png)
+
+![Duplicate Event](Screenshots/duplicateEvent.png)
+
+### Booking Cancellation
+
+![Cancel Booking](Screenshots/cancelBookingPage.png)
+
 ## Test Result Screenshots
 
 The following screenshots provide evidence of test execution.
